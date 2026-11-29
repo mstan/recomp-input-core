@@ -102,3 +102,27 @@ unsigned 32-bit subtraction. Millisecond timestamps use one monotonic clock.
 No worker, lock, SDL dependency, handle ownership, or hardware capabilities are
 added by the provider.
 
+## Used by
+
+Public repositories that pin this core as a submodule today:
+
+- [ndsrecomp](https://github.com/RetroPortingToolKit/ndsrecomp) — Nintendo DS
+- [psxrecomp](https://github.com/RetroPortingToolKit/psxrecomp) — Sony PlayStation
+- [snesrecomp](https://github.com/RetroPortingToolKit/snesrecomp) — Super Nintendo
+- [cdirecomp](https://github.com/mstan/cdirecomp) — Philips CD-i
+- [gbarecomp](https://github.com/mstan/gbarecomp) — Game Boy Advance
+- [nesrecomp](https://github.com/mstan/nesrecomp) — NES
+- [segagenesisrecomp](https://github.com/mstan/segagenesisrecomp) — Sega Genesis / Mega Drive
+- [smsggrecomp](https://github.com/mstan/smsggrecomp) — Sega Master System / Game Gear
+- [vbrecomp](https://github.com/mstan/vbrecomp) — Virtual Boy
+- [wiillr](https://github.com/mstan/wiillr) — Nintendo Wii
+
+---
+
+<p align="center">
+  <sub><b>R.A.I.D. — Retro AI Development</b> · a Discord for AI-assisted retro reverse-engineering, decomp &amp; recomp</sub>
+</p>
+
+<p align="center">
+  <a href="https://discord.gg/Ad9BwSzctP"><img src=".github/raid-discord.png" alt="Join the Retro AI Development (R.A.I.D.) Discord" width="200"></a>
+</p>
