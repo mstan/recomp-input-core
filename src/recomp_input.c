@@ -125,6 +125,10 @@ int ri_restore(ri_context *c,const ri_player *players,size_t count){
  memcpy(c->selected,players,count*sizeof(*players));memset(c->connected,0,sizeof c->connected);
  memset(c->capture,0,sizeof c->capture);reconnect(c);return 1;
 }
+int ri_player_device_id(const ri_context *c,unsigned p,uint32_t *id){
+ if(!c||p>=c->players||!id||!c->connected[p])return 0;
+ *id=c->live_id[p];return 1;
+}
 int ri_connected(const ri_context *c,unsigned p){
  return c&&p<c->players&&((c->selected[p].sources&RI_SOURCE_KEYBOARD)||c->connected[p]);
 }

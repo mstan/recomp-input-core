@@ -42,14 +42,14 @@ static void donor_boundaries(void){
 static void ownership_and_hotplug(void){
  Persistence save={0,1,{{0}}};ri_context *c=ri_create(2,3,persist,&save);CHECK(c);
  ri_device d[2]={device(0,"same","left"),device(21,"same","right")};d[1].buttons=1;update(c,d,2);
- CHECK(ri_assign(c,0,RI_SOURCE_GAMEPAD,0));CHECK(ri_assign(c,1,RI_SOURCE_GAMEPAD,21));
+ CHECK(ri_assign(c,0,RI_SOURCE_GAMEPAD,0));uint32_t live=123;CHECK(ri_player_device_id(c,0,&live)&&live==0);CHECK(ri_assign(c,1,RI_SOURCE_GAMEPAD,21));
  for(unsigned i=0;i<2;i++){ri_player p;CHECK(ri_get_player(c,i,&p));p.pad_binding[0]=RI_BUTTON(0);CHECK(ri_configure(c,i,&p));}
  CHECK(!ri_sample(c,0)&&ri_sample(c,1)==1);
  CHECK(ri_assign(c,0,RI_SOURCE_GAMEPAD,21));CHECK(ri_sample(c,0)==1&&!ri_sample(c,1));CHECK(!ri_connected(c,1));
  save.allow=0;CHECK(!ri_assign(c,1,RI_SOURCE_GAMEPAD,21));CHECK(ri_sample(c,0)==1&&!ri_connected(c,1));save.allow=1;
  ri_player p;CHECK(ri_get_player(c,0,&p));snprintf(p.name,sizeof p.name,"Living room controller");p.name_custom=1;CHECK(ri_configure(c,0,&p));
- update(c,d,1);CHECK(!ri_connected(c,0)&&!ri_sample(c,0));CHECK(!strcmp(ri_player_label(c,0),"Living room controller"));
- d[1].id=99;snprintf(d[1].name,sizeof d[1].name,"New driver name");update(c,d,2);CHECK(ri_connected(c,0)&&ri_sample(c,0)==1);
+ update(c,d,1);CHECK(!ri_player_device_id(c,0,&live));CHECK(!ri_connected(c,0)&&!ri_sample(c,0));CHECK(!strcmp(ri_player_label(c,0),"Living room controller"));
+ d[1].id=99;snprintf(d[1].name,sizeof d[1].name,"New driver name");update(c,d,2);CHECK(ri_connected(c,0)&&ri_sample(c,0)==1);CHECK(ri_player_device_id(c,0,&live)&&live==99);
  CHECK(!strcmp(ri_player_label(c,0),"Living room controller"));
  /* A held control cannot immediately bind itself when capture opens. */
  CHECK(ri_capture_begin(c,0));CHECK(!ri_capture_poll(c,0));d[1].buttons=0;update(c,d,2);CHECK(!ri_capture_poll(c,0));
@@ -69,7 +69,7 @@ static void ambiguous_and_invalid(void){
  snprintf(saved.guid,sizeof saved.guid,"same");snprintf(saved.name,sizeof saved.name,"Saved controller");saved.pad_binding[0]=RI_BUTTON(0);
  ri_device d[2]={device(4,"same",""),device(8,"same","")};d[1].buttons=1;ri_update(c,d,2,NULL,0);CHECK(ri_restore(c,&saved,1));
  CHECK(!ri_connected(c,0)&&!ri_sample(c,0));CHECK(!strcmp(ri_player_label(c,0),"Saved controller"));
- ri_update(c,&d[1],1,NULL,0);CHECK(ri_connected(c,0)&&ri_sample(c,0)==1);
+ ri_update(c,&d[1],1,NULL,0);CHECK(ri_connected(c,0)&&ri_sample(c,0)==1);uint32_t live=0;CHECK(ri_player_device_id(c,0,&live)&&live==8);
  /* Same live id reused for a different model cannot inherit ownership. */
  snprintf(d[1].guid,sizeof d[1].guid,"different-model");ri_update(c,&d[1],1,NULL,0);CHECK(!ri_connected(c,0)&&!ri_sample(c,0));
  saved.deadzone_pct=101;CHECK(!ri_configure(c,0,&saved));saved.deadzone_pct=25;saved.key_binding[0]=512;CHECK(!ri_restore(c,&saved,1));

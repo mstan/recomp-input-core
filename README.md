@@ -153,3 +153,4 @@ Public repositories that pin this core as a submodule today:
 <p align="center">
   <a href="https://discord.gg/Ad9BwSzctP"><img src=".github/raid-discord.png" alt="Join the Retro AI Development (R.A.I.D.) Discord" width="200"></a>
 </p>
+`ri_player_device_id` exposes the selected live backend ID for handle-owning adapters; it distinguishes disconnect from a valid ID of zero and does not choose or own a device.

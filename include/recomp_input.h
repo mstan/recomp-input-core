@@ -51,6 +51,9 @@ int ri_configure(ri_context *context,unsigned player,const ri_player *settings);
 int ri_get_player(const ri_context *context,unsigned player,ri_player *settings);
 int ri_restore(ri_context *context,const ri_player *players,size_t count);
 int ri_connected(const ri_context *context,unsigned player);
+/* Backend handle for the selected live gamepad. Returns zero disconnected or
+ * invalid; on success writes the ID (including a valid backend ID of zero). */
+int ri_player_device_id(const ri_context *context,unsigned player,uint32_t *id);
 const char *ri_player_label(const ri_context *context,unsigned player);
 uint32_t ri_sample(const ri_context *context,unsigned player);
 /* Raw SDL axis threshold; the caller retains device ownership and mappings. */
