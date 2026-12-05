@@ -85,6 +85,10 @@ static void full_action_mask(void){
  CHECK(ri_configure(c,0,&p));CHECK(ri_sample(c,0)==0x80000001u);
  ri_player saved;CHECK(ri_get_player(c,0,&saved));CHECK(saved.key_binding[0]==12&&saved.pad_binding[31]==RI_BUTTON(0));
  CHECK(ri_restore(c,&saved,1));CHECK(ri_sample(c,0)==0x80000001u);
+ p.deadzone_pct=13;p.deadzone_raw=4096;p.pad_binding[31]=RI_AXIS(0,1);CHECK(ri_configure(c,0,&p));
+ d.axes[0]=4096;ri_update(c,&d,1,keys,sizeof keys);CHECK(ri_sample(c,0)==1u);
+ d.axes[0]=4097;ri_update(c,&d,1,keys,sizeof keys);CHECK(ri_sample(c,0)==0x80000001u);
+ p.deadzone_raw=32768;CHECK(!ri_configure(c,0,&p));
  ri_destroy(c);
 }
 int main(void){donor_boundaries();ownership_and_hotplug();ambiguous_and_invalid();full_action_mask();puts("input isolation, mappings, persistence, capture, hotplug and ambiguity fixtures passed");return 0;}

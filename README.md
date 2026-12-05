@@ -69,11 +69,16 @@ slots above that count are ignored. A Vita keyboard profile can use its existing
 
 This extends the source API and changes the `ri_player` binary layout.
 `ri_player` now contains 32 pad and key entries rather than 24: its binding
-arrays grow by 48 bytes in total, and the following identity/name fields move.
+arrays grow by 48 bytes in total, the following identity/name fields move, and
+the appended optional `deadzone_raw` adds another4 bytes (52 bytes total).
 Rebuild the core and every consumer/callback using `ri_player` together on
 re-pin; do not exchange raw structs with a binary built against the old header.
 `ri_device`, binding encodings, context function signatures and the first 24
 logical action numbers are unchanged.
+
+`deadzone_raw=0` preserves the existing percentage policy. A host profile with
+an exact legacy threshold may set1..32767 to retain that threshold without
+rounding through a percentage; this value is validated before publication.
 
 The core owns no saved-binding file format. Existing field-based native/launcher
 settings keep their names and values, and consumers restore their existing

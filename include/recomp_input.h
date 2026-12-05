@@ -32,6 +32,8 @@ typedef struct {
  uint16_t key_binding[RI_MAX_ACTIONS];
  char guid[40],physical_key[128],name[64];
  int name_custom;
+ /* Zero keeps percentage mapping; 1..32767 preserves a host's raw threshold. */
+ unsigned deadzone_raw;
 } ri_player;
 /* Called before explicit configuration edits publish. Return zero to reject
  * without changing the live configuration. Snapshot/restore is caller-owned;

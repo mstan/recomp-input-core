@@ -46,7 +46,7 @@ static void reconnect(ri_context *c){
  }
 }
 static int valid_player(const ri_context *c,const ri_player *p){
- if(p->sources>3u||p->deadzone_pct>100u||!terminated(p->guid,sizeof p->guid)||
+ if(p->sources>3u||p->deadzone_pct>100u||p->deadzone_raw>32767u||!terminated(p->guid,sizeof p->guid)||
   !terminated(p->physical_key,sizeof p->physical_key)||!terminated(p->name,sizeof p->name))return 0;
  for(unsigned a=0;a<c->actions;a++){
   uint32_t b=p->pad_binding[a];
@@ -144,7 +144,7 @@ uint32_t ri_sample(const ri_context *c,unsigned p){
  if(!c||p>=c->players||c->blocked)return 0;
  const ri_player *s=&c->selected[p];uint32_t mask=0;
  const ri_device *d=c->connected[p]?find_id(c,c->live_id[p]):NULL;
- const int dz=(int)(s->deadzone_pct*32767u/100u);
+ const int dz=s->deadzone_raw?(int)s->deadzone_raw:(int)(s->deadzone_pct*32767u/100u);
  for(unsigned a=0;a<c->actions;a++){
   if((s->sources&RI_SOURCE_KEYBOARD)&&s->key_binding[a]&&c->keys[s->key_binding[a]])mask|=1u<<a;
   if((s->sources&RI_SOURCE_GAMEPAD)&&ri_binding_held(d,s->pad_binding[a],dz))mask|=1u<<a;
