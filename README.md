@@ -8,7 +8,7 @@ controller/keyboard snapshots; SDL2/SDL3 handles, event pumps, native device
 names and gyro activation remain backend responsibilities.
 
 Link `recomp-input::core` and include `recomp_input.h`. Create one context for
-1-8 players and 1-24 logical actions. Publish a snapshot with `ri_update`, then
+1-8 players and 1-32 logical actions. Publish a snapshot with `ri_update`, then
 read independent per-player action masks with `ri_sample`. Every context owns
 its settings, snapshots and capture state. Serialize access to one context;
 different contexts have no shared mutable storage. No threads or disk I/O are
@@ -57,8 +57,30 @@ and use existing engine/launcher file formats in the callback. There is no new
 INI format or migration. The launcher adapter maps `player_key_bind`,
 `player_pad_bind`, `player_gamepad_guid`, deadzone and friendly-name fields to
 `ri_player`; its live `player_gamepad_instance` convention is id + 1 and must be
-converted explicitly. Production adapters/pins are deferred to integration.
+converted explicitly. Engines supply their own backend and persistence adapters.
 
+
+## Action capacity and consumer rebuilds
+
+`RI_MAX_ACTIONS` is 32, matching the width of `ri_sample`'s `uint32_t` mask.
+Existing profiles keep their configured action count and existing bindings;
+slots above that count are ignored. A Vita keyboard profile can use its existing
+25 named actions without keeping a second mapping owner outside this core.
+
+This extends the source API and changes the `ri_player` binary layout.
+`ri_player` now contains 32 pad and key entries rather than 24: its binding
+arrays grow by 48 bytes in total, and the following identity/name fields move.
+Rebuild the core and every consumer/callback using `ri_player` together on
+re-pin; do not exchange raw structs with a binary built against the old header.
+`ri_device`, binding encodings, context function signatures and the first 24
+logical action numbers are unchanged.
+
+The core owns no saved-binding file format. Existing field-based native/launcher
+settings keep their names and values, and consumers restore their existing
+configured action count. Zero-initialize added slots when extending a profile.
+Hosts that chose to store raw `ri_player` bytes must decode their own historical
+record layout explicitly rather than reinterpret it using the new `sizeof`.
+This does not change or migrate any native save data.
 ## Component checks
 
 ```sh

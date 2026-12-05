@@ -7,7 +7,8 @@ extern "C" {
 #endif
 #define RI_MAX_DEVICES 8
 #define RI_MAX_PLAYERS 8
-#define RI_MAX_ACTIONS 24
+/* Action masks are uint32_t; all 32 bits are available to host profiles. */
+#define RI_MAX_ACTIONS 32
 #define RI_MAX_AXES 6
 #define RI_MAX_KEYS 512
 #define RI_SOURCE_NONE 0u

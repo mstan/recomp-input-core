@@ -76,4 +76,15 @@ static void ambiguous_and_invalid(void){
  CHECK(!ri_assign(c,8,RI_SOURCE_GAMEPAD,8));CHECK(!ri_create(0,1,NULL,NULL));
  memset(d[0].name,'x',sizeof d[0].name);ri_update(c,d,1,NULL,0);ri_device list[8];CHECK(!ri_devices(c,list,8));ri_destroy(c);
 }
-int main(void){donor_boundaries();ownership_and_hotplug();ambiguous_and_invalid();puts("input isolation, mappings, persistence, capture, hotplug and ambiguity fixtures passed");return 0;}
+static void full_action_mask(void){
+ ri_context *c=ri_create(1,32,NULL,NULL);CHECK(c);CHECK(!ri_create(1,33,NULL,NULL));
+ ri_device d=device(1,"wide-profile","pad");d.buttons=1;
+ uint8_t keys[RI_MAX_KEYS]={0};keys[12]=1;ri_update(c,&d,1,keys,sizeof keys);
+ CHECK(ri_assign(c,0,RI_SOURCE_KEYBOARD|RI_SOURCE_GAMEPAD,1));
+ ri_player p;CHECK(ri_get_player(c,0,&p));p.key_binding[0]=12;p.pad_binding[31]=RI_BUTTON(0);
+ CHECK(ri_configure(c,0,&p));CHECK(ri_sample(c,0)==0x80000001u);
+ ri_player saved;CHECK(ri_get_player(c,0,&saved));CHECK(saved.key_binding[0]==12&&saved.pad_binding[31]==RI_BUTTON(0));
+ CHECK(ri_restore(c,&saved,1));CHECK(ri_sample(c,0)==0x80000001u);
+ ri_destroy(c);
+}
+int main(void){donor_boundaries();ownership_and_hotplug();ambiguous_and_invalid();full_action_mask();puts("input isolation, mappings, persistence, capture, hotplug and ambiguity fixtures passed");return 0;}
