@@ -42,14 +42,14 @@ static void donor_boundaries(void){
 static void ownership_and_hotplug(void){
  Persistence save={0,1,{{0}}};ri_context *c=ri_create(2,3,persist,&save);CHECK(c);
  ri_device d[2]={device(0,"same","left"),device(21,"same","right")};d[1].buttons=1;update(c,d,2);
- CHECK(ri_assign(c,0,RI_SOURCE_GAMEPAD,0));CHECK(ri_assign(c,1,RI_SOURCE_GAMEPAD,21));
+ CHECK(ri_assign(c,0,RI_SOURCE_GAMEPAD,0));uint32_t live=123;CHECK(ri_player_device_id(c,0,&live)&&live==0);CHECK(ri_assign(c,1,RI_SOURCE_GAMEPAD,21));
  for(unsigned i=0;i<2;i++){ri_player p;CHECK(ri_get_player(c,i,&p));p.pad_binding[0]=RI_BUTTON(0);CHECK(ri_configure(c,i,&p));}
  CHECK(!ri_sample(c,0)&&ri_sample(c,1)==1);
  CHECK(ri_assign(c,0,RI_SOURCE_GAMEPAD,21));CHECK(ri_sample(c,0)==1&&!ri_sample(c,1));CHECK(!ri_connected(c,1));
  save.allow=0;CHECK(!ri_assign(c,1,RI_SOURCE_GAMEPAD,21));CHECK(ri_sample(c,0)==1&&!ri_connected(c,1));save.allow=1;
  ri_player p;CHECK(ri_get_player(c,0,&p));snprintf(p.name,sizeof p.name,"Living room controller");p.name_custom=1;CHECK(ri_configure(c,0,&p));
- update(c,d,1);CHECK(!ri_connected(c,0)&&!ri_sample(c,0));CHECK(!strcmp(ri_player_label(c,0),"Living room controller"));
- d[1].id=99;snprintf(d[1].name,sizeof d[1].name,"New driver name");update(c,d,2);CHECK(ri_connected(c,0)&&ri_sample(c,0)==1);
+ update(c,d,1);CHECK(!ri_player_device_id(c,0,&live));CHECK(!ri_connected(c,0)&&!ri_sample(c,0));CHECK(!strcmp(ri_player_label(c,0),"Living room controller"));
+ d[1].id=99;snprintf(d[1].name,sizeof d[1].name,"New driver name");update(c,d,2);CHECK(ri_connected(c,0)&&ri_sample(c,0)==1);CHECK(ri_player_device_id(c,0,&live)&&live==99);
  CHECK(!strcmp(ri_player_label(c,0),"Living room controller"));
  /* A held control cannot immediately bind itself when capture opens. */
  CHECK(ri_capture_begin(c,0));CHECK(!ri_capture_poll(c,0));d[1].buttons=0;update(c,d,2);CHECK(!ri_capture_poll(c,0));
@@ -69,11 +69,26 @@ static void ambiguous_and_invalid(void){
  snprintf(saved.guid,sizeof saved.guid,"same");snprintf(saved.name,sizeof saved.name,"Saved controller");saved.pad_binding[0]=RI_BUTTON(0);
  ri_device d[2]={device(4,"same",""),device(8,"same","")};d[1].buttons=1;ri_update(c,d,2,NULL,0);CHECK(ri_restore(c,&saved,1));
  CHECK(!ri_connected(c,0)&&!ri_sample(c,0));CHECK(!strcmp(ri_player_label(c,0),"Saved controller"));
- ri_update(c,&d[1],1,NULL,0);CHECK(ri_connected(c,0)&&ri_sample(c,0)==1);
+ ri_update(c,&d[1],1,NULL,0);CHECK(ri_connected(c,0)&&ri_sample(c,0)==1);uint32_t live=0;CHECK(ri_player_device_id(c,0,&live)&&live==8);
  /* Same live id reused for a different model cannot inherit ownership. */
  snprintf(d[1].guid,sizeof d[1].guid,"different-model");ri_update(c,&d[1],1,NULL,0);CHECK(!ri_connected(c,0)&&!ri_sample(c,0));
  saved.deadzone_pct=101;CHECK(!ri_configure(c,0,&saved));saved.deadzone_pct=25;saved.key_binding[0]=512;CHECK(!ri_restore(c,&saved,1));
  CHECK(!ri_assign(c,8,RI_SOURCE_GAMEPAD,8));CHECK(!ri_create(0,1,NULL,NULL));
  memset(d[0].name,'x',sizeof d[0].name);ri_update(c,d,1,NULL,0);ri_device list[8];CHECK(!ri_devices(c,list,8));ri_destroy(c);
 }
-int main(void){donor_boundaries();ownership_and_hotplug();ambiguous_and_invalid();puts("input isolation, mappings, persistence, capture, hotplug and ambiguity fixtures passed");return 0;}
+static void full_action_mask(void){
+ ri_context *c=ri_create(1,32,NULL,NULL);CHECK(c);CHECK(!ri_create(1,33,NULL,NULL));
+ ri_device d=device(1,"wide-profile","pad");d.buttons=1;
+ uint8_t keys[RI_MAX_KEYS]={0};keys[12]=1;ri_update(c,&d,1,keys,sizeof keys);
+ CHECK(ri_assign(c,0,RI_SOURCE_KEYBOARD|RI_SOURCE_GAMEPAD,1));
+ ri_player p;CHECK(ri_get_player(c,0,&p));p.key_binding[0]=12;p.pad_binding[31]=RI_BUTTON(0);
+ CHECK(ri_configure(c,0,&p));CHECK(ri_sample(c,0)==0x80000001u);
+ ri_player saved;CHECK(ri_get_player(c,0,&saved));CHECK(saved.key_binding[0]==12&&saved.pad_binding[31]==RI_BUTTON(0));
+ CHECK(ri_restore(c,&saved,1));CHECK(ri_sample(c,0)==0x80000001u);
+ p.deadzone_pct=13;p.deadzone_raw=4096;p.pad_binding[31]=RI_AXIS(0,1);CHECK(ri_configure(c,0,&p));
+ d.axes[0]=4096;ri_update(c,&d,1,keys,sizeof keys);CHECK(ri_sample(c,0)==1u);
+ d.axes[0]=4097;ri_update(c,&d,1,keys,sizeof keys);CHECK(ri_sample(c,0)==0x80000001u);
+ p.deadzone_raw=32768;CHECK(!ri_configure(c,0,&p));
+ ri_destroy(c);
+}
+int main(void){donor_boundaries();ownership_and_hotplug();ambiguous_and_invalid();full_action_mask();puts("input isolation, mappings, persistence, capture, hotplug and ambiguity fixtures passed");return 0;}
